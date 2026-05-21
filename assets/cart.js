@@ -3,34 +3,61 @@
     /**
      * Handle WooCommerce "classic" cart functionality
      * - only runs when classic cart markup is present
+     * - todo: add no sku edge-case
      */
-    function initClassicCart() {
-        function getQuantities() {
-            const map = {};
-
-            document.querySelectorAll('.woocommerce-cart-form .cart_item').forEach((row) => {
-                const key  = row.querySelector('[name^="cart"]')?.name;
-                const name = row.querySelector('.product-name')?.textContent?.trim();
-                const qty  = parseInt(row.querySelector('input.qty')?.value, 10);
-
-                if (key && name && !isNaN(qty)) {
-                    map[key] = { qty, name };
-                }
-            });
-
-            return map;
-        }
-
-        let previous = getQuantities();
+    async function initClassicCart() {
+        let previous = await getQuantities();
         let lastTouchedKey = null;
 
-        // Track which input the user last interacted with, before the update fires
+        /**
+         * fetch item quantities from rest endpoint
+         * - todo: could be extracted for reuse in both approaches: block and classic
+         *
+         * @returns {Promise<{}>}
+         */
+        async function getQuantities() {
+            try {
+                const res = await fetch('/wp-json/wc/store/v1/cart', {
+                    credentials: 'include',
+                });
+
+                if (!res.ok) {
+                    return {};
+                }
+
+                const cart = await res.json();
+                const map  = {};
+
+                for (const item of cart.items) {
+                    map[item.key] = {
+                        qty: item.quantity,
+                        name: item.name
+                    };
+                }
+
+                return map;
+            } catch {
+                return {};
+            }
+        }
+
+        /**
+         * grab last touched item in cart to alert only on latest
+         * - delegated to persist on re-renders after ajax
+         * - extract key from name attribute: ie get "abc123" out of "cart[abc123][qty]"
+         */
         jQuery(document.body).on('change', '.woocommerce-cart-form input.qty', (e) => {
-            lastTouchedKey = jQuery(e.target).closest('.cart_item').find('[name^="cart"]').attr('name');
+            const name = jQuery(e.target).closest('.cart_item').find('[name^="cart"]').attr('name');
+            const match = name?.match(/cart\[([^\]]+)\]/);
+            lastTouchedKey = match ? match[1] : null;
         });
 
-        jQuery(document.body).on('updated_cart_totals', () => {
-            const current = getQuantities();
+        /**
+         * On updated_cart_total check cart status and alert user on cart change
+         * - alert only on most recently interacted with item
+         */
+        jQuery(document.body).on('updated_cart_totals', async () => {
+            const current = await getQuantities();
             let alertMessage = null;
 
             if (lastTouchedKey && current[lastTouchedKey]) {
@@ -71,7 +98,7 @@
     /**
      * Handle WooCommerce "block" cart functionality
      * - subscribes to wc cart store and monitors changing quantities to alert users
-     * todo: prevent edge-case where store event triggers when switching between carts
+     * todo: prevent edge-case where store change triggers when cart first loaded
      */
     function initBlockCart() {
         const {subscribe, select} = wp.data;
@@ -138,7 +165,7 @@
 
     const isClassicCart = document.querySelector('.woocommerce-cart-form') !== null;
     if (isClassicCart) {
-        initClassicCart();
+        initClassicCart().catch(console.error);
     }
 
     const isBlockCart   = document.querySelector('.wp-block-woocommerce-cart') !== null;

@@ -35,27 +35,6 @@ define( 'WC_QUANTITY_ALERT_URL', plugin_dir_url( __FILE__ ) );
 define( 'WC_QUANTITY_ALERT_URL_ASSETS', WC_QUANTITY_ALERT_URL . 'assets/' );
 
 /**
- * Code that runs when the plugin is activated.
- * todo: implement any activation steps
- */
-function WooCommerceQuantityAlertActivate() {}
-register_activation_hook( __FILE__, __NAMESPACE__ . '\WooCommerceQuantityAlertActivate' );
-
-/**
- * Code that runs when the plugin is deactivated.
- *  todo: implement any deactivation steps
- */
-function WooCommerceQuantityAlertDeactivate() {}
-register_deactivation_hook( __FILE__, __NAMESPACE__ . '\WooCommerceQuantityAlertDeactivate' );
-
-/**
- * Code that runs when the plugin is uninstalled.
- *  todo: implement any cleanup steps
- */
-function WooCommerceQuantityAlertUninstall() {}
-register_uninstall_hook( __FILE__, __NAMESPACE__ . '\WooCommerceQuantityAlertUninstall' );
-
-/**
  * Run the plugin
  */
 require_once( 'includes/WooCommerceQuantityAlert.php' );

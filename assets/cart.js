@@ -102,12 +102,12 @@
     /**
      * Handle WooCommerce "block" cart functionality
      * - subscribes to wc cart store and monitors changing quantities to alert users
-     * todo: prevent edge-case where store change triggers when cart first loaded
      */
     function initBlockCart() {
         const {subscribe, select} = wp.data;
         const STORE = 'wc/store/cart';
-        let previous = getQuantities(select(STORE).getCartData()?.items);
+        let previous = null
+        let isReady = false;
 
         /**
          * Retrieve item quantity and name from the cart
@@ -136,6 +136,17 @@
         subscribe(() => {
             const cartData = select(STORE).getCartData();
             if (!cartData) {
+                return;
+            }
+
+            // Wait until the store has fully resolved before doing anything
+            if (!isReady) {
+                if (!select(STORE).hasFinishedResolution('getCartData', [])) {
+                    return;
+                }
+
+                previous = getQuantities(cartData.items);
+                isReady = true;
                 return;
             }
 

@@ -37,14 +37,14 @@ if (!class_exists( 'WooCommerceQuantityAlert')) :
          * Cloning is forbidden.
          */
         public function __clone() {
-            // wc_doing_it_wrong(); todo: add
+            wc_doing_it_wrong(__FUNCTION__, 'Cloning is forbidden.', '1.0');
         }
 
         /**
          * Unserializing instances of this class is forbidden.
          */
         public function __wakeup() {
-            // wc_doing_it_wrong(); todo: add
+            wc_doing_it_wrong(__FUNCTION__, 'Wakeup is forbidden.', '1.0');
         }
 
         /**

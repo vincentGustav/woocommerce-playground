@@ -10,7 +10,6 @@
 
         /**
          * fetch item quantities from rest endpoint
-         * - todo: could be extracted for reuse in both approaches: block and classic
          *
          * @returns {Promise<{}>}
          */

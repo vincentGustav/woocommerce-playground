@@ -13,6 +13,7 @@
 
         for (const item of items) {
             map[item.key] = {
+                sku: item.sku,
                 qty: item.quantity,
                 name: item.name
             };
@@ -35,12 +36,16 @@
             const current = getQuantities(cartData.items);
 
             // Added or quantity changed
-            for (const [key, { qty, name }] of Object.entries(current)) {
+            for (const [key, { qty, name, sku }] of Object.entries(current)) {
                 const prev = previous[key];
                 if (prev === undefined) {
                     alert(`"${name}" was added to the cart (qty: ${qty})`);
                 } else if (prev.qty !== qty) {
-                    alert(`"${name}" quantity changed: ${prev.qty} to ${qty}`);
+                    if (!sku) {
+                        alert(`You just changed the quantity of this product to ${qty}`);
+                    } else {
+                        alert(`"${name}" quantity changed: ${prev.qty} to ${qty}`);
+                    }
                 }
             }
 

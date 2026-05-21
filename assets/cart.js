@@ -3,7 +3,6 @@
     /**
      * Handle WooCommerce "classic" cart functionality
      * - only runs when classic cart markup is present
-     * - todo: add no sku edge-case
      */
     async function initClassicCart() {
         let previous = await getQuantities();
@@ -30,6 +29,7 @@
 
                 for (const item of cart.items) {
                     map[item.key] = {
+                        sku: item.sku,
                         qty: item.quantity,
                         name: item.name
                     };
@@ -55,6 +55,7 @@
         /**
          * On updated_cart_total check cart status and alert user on cart change
          * - alert only on most recently interacted with item
+         * - add edge-case handling for items without sku
          */
         jQuery(document.body).on('updated_cart_totals', async () => {
             const current = await getQuantities();
@@ -62,11 +63,15 @@
 
             if (lastTouchedKey && current[lastTouchedKey]) {
                 // Prioritise the item the user actually touched
-                const { qty, name } = current[lastTouchedKey];
+                const { qty, name, sku } = current[lastTouchedKey];
                 const prev = previous[lastTouchedKey];
 
                 if (prev && prev.qty !== qty) {
-                    alertMessage = `"${name}" quantity changed: ${prev.qty} → ${qty}`;
+                    if (!sku) {
+                        alert(`You just changed the quantity of this product to ${qty}`);
+                    } else {
+                        alert(`"${name}" quantity changed: ${prev.qty} to ${qty}`);
+                    }
                 }
             } else {
                 // Fallback: catch removals or any change with no tracked input

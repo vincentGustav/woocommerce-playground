@@ -61,7 +61,7 @@ endif;
  */
 function WooCommerceQuantityAlertInitialize() {
     if (!class_exists('WooCommerce')) {
-        // todo: add wc admin notice
+        wp_admin_notice( 'WooCommerce Quantity Alert required WooCommerce to be installed.', [ 'type' => 'error' ] );
         return;
     }
 

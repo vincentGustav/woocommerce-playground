@@ -7,6 +7,7 @@
 * Developer: Example Industries
 * Text Domain: woocommerce-quantity-alert
 * Domain Path: /languages
+* Requires Plugins: woocommerce
 *
 * License: GNU General Public License v3.0
 * License URI: http://www.gnu.org/licenses/gpl-3.0.html

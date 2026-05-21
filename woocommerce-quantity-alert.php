@@ -18,6 +18,11 @@ namespace WooCommerceQuantityAlert;
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Plugin meta
+ */
+define( 'WC_QUANTITY_ALERT_PLUGINVER', '1.0.0' ); // Should match plugin ver in this file header.
+
+/**
  * Plugin paths
  */
 define('WC_QUANTITY_ALERT_DS', DIRECTORY_SEPARATOR);

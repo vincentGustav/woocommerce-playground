@@ -51,6 +51,7 @@ if (!class_exists( 'WooCommerceQuantityAlert')) :
          * Function for getting everything set up and ready to run.
          */
         private function init() {
+            require_once WC_QUANTITY_ALERT_PATH . 'includes/Assets.php';
             require_once WC_QUANTITY_ALERT_PATH . 'includes/Helper.php';
         }
     }

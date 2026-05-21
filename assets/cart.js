@@ -183,8 +183,5 @@
         initClassicCart().catch(console.error);
     }
 
-    const isBlockCart   = document.querySelector('.wp-block-woocommerce-cart') !== null;
-    if (isBlockCart && typeof wp !== 'undefined' && wp.data) {
-        initBlockCart();
-    }
+    initBlockCart();
 })();

@@ -20,7 +20,10 @@ class Assets
             wp_enqueue_script(
                 'wc-quantity-alert-cart',
                 WC_QUANTITY_ALERT_URL_ASSETS . 'cart.js',
-                ['wc-blocks-data-store'],
+                [
+                    'jquery',
+                    'wc-blocks-data-store'
+                ],
                 '1.0.0',
                 true
             );
